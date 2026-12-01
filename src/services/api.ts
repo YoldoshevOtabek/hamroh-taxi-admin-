@@ -16,14 +16,13 @@ const RENDER_API = 'https://taxi-backend-fyl1.onrender.com/api/v1'
 
 function apiBaseUrl(): string {
   const fromEnv = import.meta.env.VITE_API_BASE_URL?.trim()
-  if (fromEnv) return fromEnv
-  if (import.meta.env.DEV) return '/api/v1'
+  if (fromEnv && fromEnv !== '/api/v1') return fromEnv
   return RENDER_API
 }
 
 export const api = axios.create({
   baseURL: apiBaseUrl(),
-  timeout: 45_000,
+  timeout: 60_000,
   headers: { 'Content-Type': 'application/json' },
 })
 
