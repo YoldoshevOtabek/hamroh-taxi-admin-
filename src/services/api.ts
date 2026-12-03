@@ -15,8 +15,10 @@ import type {
 const RENDER_API = 'https://taxi-backend-fyl1.onrender.com/api/v1'
 
 function apiBaseUrl(): string {
+  // Vercel production: same-origin `/api` (vercel.json proxy) — CORS preflight yo‘q.
+  if (import.meta.env.PROD) return '/api/v1'
   const fromEnv = import.meta.env.VITE_API_BASE_URL?.trim()
-  if (fromEnv && fromEnv !== '/api/v1') return fromEnv
+  if (fromEnv) return fromEnv
   return RENDER_API
 }
 

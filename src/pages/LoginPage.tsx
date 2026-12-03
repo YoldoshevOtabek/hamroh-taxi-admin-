@@ -2,7 +2,7 @@ import { useState, type FormEvent } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { Loader2, ShieldCheck } from 'lucide-react'
 import axios from 'axios'
-import { login } from '../services/api'
+import { apiErrorMessage, login } from '../services/api'
 import { useAuthStore } from '../store/authStore'
 import { fieldClass } from '../components/ui'
 
@@ -23,25 +23,10 @@ export function LoginPage() {
       setToken(token)
       navigate('/', { replace: true })
     } catch (err) {
-      if (axios.isAxiosError(err)) {
-        if (!err.response) {
-          setError(
-            'Backendga ulanmadi. Lokal: cd backend && npm run dev (port 3001).',
-          )
-        } else if (err.response.status === 503) {
-          setError(
-            String(
-              (err.response.data as { error?: string })?.error ??
-                'Admin .env sozlanmagan (ADMIN_PASSWORD, ADMIN_API_TOKEN)',
-            ),
-          )
-        } else if (err.response.status === 401) {
-          setError('Login yoki parol noto‘g‘ri')
-        } else {
-          setError(`Server xatosi (${err.response.status})`)
-        }
+      if (axios.isAxiosError(err) && err.response?.status === 401) {
+        setError('Login yoki parol noto‘g‘ri')
       } else {
-        setError('Kutilmagan xatolik')
+        setError(apiErrorMessage(err))
       }
     } finally {
       setLoading(false)
